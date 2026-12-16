@@ -43,6 +43,11 @@ class MainActivity : AppCompatActivity() {
         //configurar el recyclerview
         configurationRecyclerView()
     }
+
+    override fun onResume() {
+        super.onResume()
+
+    }
     fun getHourToday(){
         listAgenda = (1..23).map{ hour ->
             val hourForm = String.format("%02d:00", hour)

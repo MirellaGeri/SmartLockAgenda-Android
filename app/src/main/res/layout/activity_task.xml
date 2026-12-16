@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="24dp">
         <com.google.android.material.textfield.TextInputLayout
             style="?attr/textInputOutlinedStyle"
             android:id="@+id/titleTextField"
@@ -24,41 +24,74 @@
                 android:inputType="text" />
         </com.google.android.material.textfield.TextInputLayout>
         <!-- DATE -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/startDateTextField"
+        <!-- Fila: Hora de inicio + Switch Alarma -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/label_text_start_time"
-            app:endIconMode="custom"
-            android:layout_marginBottom="8dp"
-            app:endIconDrawable="@drawable/ic_today"
-            style="?attr/textInputOutlinedStyle">
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/startDateEditText"
-                android:layout_width="match_parent"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnStartTime"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:focusable="false"
-                android:clickable="true"
-                android:inputType="none"
-                />
-        </com.google.android.material.textfield.TextInputLayout>
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/endDateTextField"
+                android:layout_weight="1"
+                android:text="Inicio: 08:00"
+                app:icon="@android:drawable/ic_menu_recent_history" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/switchIsActive"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:checked="true"
+                android:text="Alarma" />
+        </LinearLayout>
+
+        <!-- Selector de duración (30 min o 1 hora) -->
+        <RadioGroup
+            android:id="@+id/rgDuration"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/label_text_end_time"
-            app:endIconMode="custom"
-            android:layout_marginBottom="8dp"
-            app:endIconDrawable="@drawable/ic_today"
-            style="?attr/textInputOutlinedStyle">
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/endDateEditText"
-                android:layout_width="match_parent"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/rb30Min"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:focusable="false"
-                android:clickable="true"
-                android:inputType="none" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:layout_weight="1"
+                android:checked="true"
+                android:text="30 minutos" />
+
+            <RadioButton
+                android:id="@+id/rb1Hora"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="1 hora" />
+        </RadioGroup>
+
+        <!-- Resumen visual y botón guardar -->
+        <TextView
+            android:id="@+id/previewHoursTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            android:background="#F0F0F0"
+            android:padding="12dp"
+            android:text="Horario: 09:00 - 09:30"
+            android:textAlignment="center"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/saveButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Save on Schedule" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

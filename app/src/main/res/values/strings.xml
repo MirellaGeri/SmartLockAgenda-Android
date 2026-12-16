@@ -6,4 +6,5 @@
     <string name="label_text_title">Title</string>
     <string name="label_text_start_time">Start Time</string>
     <string name="label_text_end_time">End Time</string>
+    <string name="edit_task">Edit Activity</string>
 </resources>
