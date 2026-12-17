@@ -34,7 +34,7 @@ class TaskActivity : AppCompatActivity() {
         taskDAO = TaskDAO(this)
         //ver si es para editar o crear
         val id = intent.getIntExtra("TASK_ID", -1)
-        val hour = intent.getStringExtra("HOUR_ID")!!.format("%02d:00")
+        val hour = intent.getStringExtra("HOUR_ID")!!
         if (id != -1) {
             //EDIT
             task = taskDAO.findById(id)!!
@@ -48,6 +48,8 @@ class TaskActivity : AppCompatActivity() {
             supportActionBar?.title = "New Activity"
             task = Task(-1,hour,"","","",false)
         }
+        binding.btnStartTime.text = "INICIO: ${LocalTime.now().format(hourForm)}"
+        updateShowView()
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         binding.rgDuration.setOnCheckedChangeListener { _, _ ->
             updateShowView()
@@ -65,19 +67,26 @@ class TaskActivity : AppCompatActivity() {
             else -> super.onOptionsItemSelected(item)
         }
     }
+    private fun getNextValidStartTime(now: LocalTime = LocalTime.now()): LocalTime {
+        return when {
+            now.minute == 0 || now.minute == 30 -> now.withSecond(0).withNano(0)
+            now.minute < 30 -> now.withMinute(30).withSecond(0).withNano(0)
+            else -> now.plusHours(1).withMinute(0).withSecond(0).withNano(0)
+        }
+    }
     private fun updateShowView() {
-        val startTime = binding.btnStartTime.text.toString().trim()
-        val horaInicio = LocalTime.parse(startTime, hourForm)
-        val horaFin = horaInicio.plusMinutes(getMinutes())
-        binding.previewHoursTextView.text = "$startTime - ${horaFin.format(hourForm)}"
+        val startTime = getNextValidStartTime()
+        val horaFin = startTime.plusMinutes(getMinutes())
+        binding.previewHoursTextView.text ="HORARIO: $startTime - ${horaFin.format(hourForm)}"
     }
     private fun getMinutes(): Long {
         return if (binding.rb30Min.isChecked) 30L else 60L
     }
     private fun saveTask(task: Task){
         val title = binding.titleTextField.editText?.text.toString().trim()
-        val startTime = binding.btnStartTime.text.toString().trim()
+        val startTime = binding.btnStartTime.text.toString().removePrefix("INICIO:").trim()
         val startHour = LocalTime.parse(startTime,hourForm)
+        println(startHour)
         val endHour = startHour.plusMinutes(getMinutes())
         val isActive = binding.switchIsActive.isChecked
         if (endHour.isBefore(startHour) && endHour != LocalTime.MIDNIGHT) {
@@ -91,26 +100,34 @@ class TaskActivity : AppCompatActivity() {
         val hourPlus = startHour.hour != endHour.hour && endHour.minute > 0
         if (hourPlus){
             val cortHour = LocalTime.of(endHour.hour,0)
-            task.parentHour = String.format("%02d:00", startHour.hour)
-            task.startTime = startTime
-            task.endTime = cortHour.format(hourForm)
-            task.title = title
-            task.isActive = isActive
-            taskDAO.save(task)
+            val firstTask = task.copy(
+                parentHour = String.format("%02d:00", startHour.hour),
+                startTime = startTime,
+                endTime = cortHour.format(hourForm),
+                title = title,
+                isActive = isActive
+            )
+            taskDAO.save(firstTask)
 
-            task.parentHour = String.format("%02d:00", endHour.hour)
-            task.startTime = cortHour.format(hourForm)
-            task.endTime = endHour.format(hourForm)
-            task.title = "$title (Cont.)"
-            task.isActive = false
-            taskDAO.save(task)
+            val secondTask = task.copy(
+                id = -1, // <-- Aquí le pasas -1 para que incremente/inserte como nuevo
+                parentHour = String.format("%02d:00", endHour.hour),
+                startTime = cortHour.format(hourForm),
+                endTime = endHour.format(hourForm),
+                title = "$title (Cont.)",
+                isActive = false
+            )
+            taskDAO.save(secondTask)
 
         }else {
-            task.startTime = startTime
-            task.endTime = endHour.format(hourForm)
-            task.title = title
-            task.isActive = isActive
-            taskDAO.save(task)
+            val singleTask = task.copy(
+                parentHour = String.format("%02d:00", startHour.hour),
+                startTime = startTime,
+                endTime = endHour.format(hourForm),
+                title = title,
+                isActive = isActive
+            )
+            taskDAO.save(singleTask)
         }
         finish()
     }

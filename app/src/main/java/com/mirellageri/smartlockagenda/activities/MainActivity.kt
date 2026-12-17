@@ -64,6 +64,7 @@ class MainActivity : AppCompatActivity() {
         val intent = Intent(this, TaskActivity::class.java)
         intent.putExtra("HOUR_ID",hour.hour)
         intent.putExtra("TASK_ID", hour.taskId)
+        println(hour.hour)
         startActivity(intent)
     }
     /*private fun loadTasks() {
